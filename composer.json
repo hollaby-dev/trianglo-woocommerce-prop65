@@ -1,0 +1,31 @@
+{
+  "name": "hollaby-dev/trianglo-woocommerce-prop65",
+  "description": "The exact California Prop 65 warning (27 CCR 25603) from your answers, on the product page with the warning symbol.",
+  "type": "wordpress-plugin",
+  "keywords": [
+    "prop 65",
+    "proposition 65",
+    "california",
+    "warning",
+    "woocommerce",
+    "wordpress"
+  ],
+  "homepage": "https://hollaby.com/trianglo/",
+  "license": "GPL-2.0-or-later",
+  "authors": [
+    {
+      "name": "Hollaby",
+      "homepage": "https://hollaby.com/",
+      "email": "trianglo@hollaby.com"
+    }
+  ],
+  "support": {
+    "email": "trianglo@hollaby.com",
+    "docs": "https://hollaby.com/trianglo/",
+    "source": "https://github.com/hollaby-dev/trianglo-woocommerce-prop65"
+  },
+  "require": {
+    "php": ">=7.4",
+    "composer/installers": "^1.0 || ^2.0"
+  }
+}

@@ -1,0 +1,508 @@
+{
+  "format": 1,
+  "rulesFormat": 1,
+  "obligation": "prop65",
+  "sourceHash": "3aa953f9df97e574b42b8d745f4e3128089887bc130896f128850b213c89813c",
+  "rules": [
+    {
+      "id": "us-ca-prop65-categories-speciales",
+      "version": 1,
+      "obligation": "prop65",
+      "jurisdiction": "US-CA",
+      "base": "destination",
+      "channels": [
+        "online",
+        "pos"
+      ],
+      "validFrom": "2025-01-01",
+      "validTo": null,
+      "selection": {
+        "all": [
+          {
+            "attribute": "prop65_category_25607",
+            "values": [
+              "aliment",
+              "boisson_alcoolisee",
+              "meuble",
+              "vehicule",
+              "piece_vehicule",
+              "piece_marine",
+              "bpa_boisson",
+              "thc",
+              "poussiere_bois",
+              "autre"
+            ]
+          }
+        ]
+      },
+      "productData": [
+        {
+          "attribute": "prop65_category_25607",
+          "type": "choice",
+          "required": true,
+          "source": "merchant",
+          "values": [
+            "aliment",
+            "boisson_alcoolisee",
+            "meuble",
+            "vehicule",
+            "piece_vehicule",
+            "piece_marine",
+            "bpa_boisson",
+            "thc",
+            "poussiere_bois",
+            "autre"
+          ]
+        },
+        {
+          "attribute": "prop65_free_text",
+          "type": "text",
+          "required": true,
+          "source": "manufacturer"
+        }
+      ],
+      "display": {
+        "placements": [
+          "product_page"
+        ],
+        "textRef": "us-ca-prop65-categories-speciales",
+        "variants": {
+          "key": "texte_fournisseur",
+          "keys": [
+            "texte_fournisseur"
+          ]
+        },
+        "languages": {
+          "fixed": [
+            "en"
+          ]
+        },
+        "everywhere": true,
+        "logo": "prop65-triangle"
+      },
+      "meta": {
+        "status": "active",
+        "proof": "P",
+        "source": "https://www.law.cornell.edu/regulations/california/27-CCR-25607.1",
+        "verifiedOn": "2026-11-30",
+        "extraSources": [
+          "https://www.law.cornell.edu/regulations/california/27-CCR-25602"
+        ]
+      }
+    },
+    {
+      "id": "us-ca-prop65-internet",
+      "version": 1,
+      "obligation": "prop65",
+      "jurisdiction": "US-CA",
+      "base": "destination",
+      "channels": [
+        "online",
+        "pos"
+      ],
+      "validFrom": "2025-01-01",
+      "validTo": null,
+      "selection": {
+        "all": [
+          {
+            "attribute": "prop65_warning",
+            "values": [
+              "cancer",
+              "reproduction",
+              "cancer_et_reproduction_distinctes",
+              "cancer_et_reproduction_meme_substance"
+            ]
+          }
+        ],
+        "exclude": [
+          {
+            "attribute": "prop65_category_25607",
+            "values": [
+              "aliment",
+              "boisson_alcoolisee",
+              "meuble",
+              "vehicule",
+              "piece_vehicule",
+              "piece_marine",
+              "bpa_boisson",
+              "thc",
+              "poussiere_bois",
+              "autre"
+            ]
+          }
+        ]
+      },
+      "productData": [
+        {
+          "attribute": "prop65_warning",
+          "type": "choice",
+          "required": true,
+          "source": "merchant",
+          "values": [
+            "cancer",
+            "reproduction",
+            "cancer_et_reproduction_distinctes",
+            "cancer_et_reproduction_meme_substance"
+          ]
+        },
+        {
+          "attribute": "prop65_substances",
+          "type": "list",
+          "required": false,
+          "source": "merchant"
+        },
+        {
+          "attribute": "prop65_cancer_substances",
+          "type": "list",
+          "required": false,
+          "source": "merchant"
+        },
+        {
+          "attribute": "prop65_reproductive_substances",
+          "type": "list",
+          "required": false,
+          "source": "merchant"
+        },
+        {
+          "attribute": "prop65_label",
+          "type": "choice",
+          "required": true,
+          "source": "merchant",
+          "default": "long",
+          "values": [
+            "long",
+            "court_nouveau",
+            "court_ancien"
+          ]
+        },
+        {
+          "attribute": "prop65_variant",
+          "type": "choice",
+          "required": true,
+          "source": "merchant",
+          "default": "1",
+          "values": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "attribute": "prop65_signal_word",
+          "type": "choice",
+          "required": true,
+          "source": "merchant",
+          "default": "WARNING:",
+          "values": [
+            "WARNING:",
+            "CA WARNING:",
+            "CALIFORNIA WARNING:"
+          ]
+        },
+        {
+          "attribute": "prop65_manufacture_date",
+          "type": "date",
+          "required": false,
+          "source": "manufacturer"
+        },
+        {
+          "attribute": "prop65_confirmed_off_list",
+          "type": "boolean",
+          "required": false,
+          "source": "merchant"
+        },
+        {
+          "attribute": "prop65_supplier_notice_date",
+          "type": "date",
+          "required": false,
+          "source": "manufacturer"
+        }
+      ],
+      "conditions": [
+        {
+          "id": "substance-obligatoire",
+          "then": [
+            {
+              "attribute": "prop65_substances",
+              "minItems": 1
+            }
+          ],
+          "severity": "refuse",
+          "when": [
+            {
+              "attribute": "prop65_label",
+              "values": [
+                "long",
+                "court_nouveau"
+              ]
+            },
+            {
+              "attribute": "prop65_warning",
+              "values": [
+                "cancer",
+                "reproduction",
+                "cancer_et_reproduction_meme_substance"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "substances-distinctes-obligatoires",
+          "then": [
+            {
+              "attribute": "prop65_cancer_substances",
+              "minItems": 1
+            },
+            {
+              "attribute": "prop65_reproductive_substances",
+              "minItems": 1
+            }
+          ],
+          "severity": "refuse",
+          "when": [
+            {
+              "attribute": "prop65_label",
+              "values": [
+                "long",
+                "court_nouveau"
+              ]
+            },
+            {
+              "attribute": "prop65_warning",
+              "values": [
+                "cancer_et_reproduction_distinctes"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "court-ancien-transition",
+          "then": [
+            {
+              "attribute": "prop65_manufacture_date",
+              "before": "2028-01-01"
+            }
+          ],
+          "severity": "refuse",
+          "when": [
+            {
+              "attribute": "prop65_label",
+              "values": [
+                "court_ancien"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "court-ancien-mot-signal",
+          "then": [
+            {
+              "attribute": "prop65_signal_word",
+              "values": [
+                "WARNING:"
+              ]
+            }
+          ],
+          "severity": "refuse",
+          "when": [
+            {
+              "attribute": "prop65_label",
+              "values": [
+                "court_ancien"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "substance-dans-liste",
+          "then": [
+            {
+              "attribute": "prop65_substances",
+              "inList": "prop65"
+            }
+          ],
+          "severity": "warn",
+          "when": [
+            {
+              "attribute": "prop65_substances",
+              "minItems": 1
+            }
+          ],
+          "unless": [
+            {
+              "attribute": "prop65_confirmed_off_list",
+              "values": [
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "id": "substance-cancer-dans-liste",
+          "then": [
+            {
+              "attribute": "prop65_cancer_substances",
+              "inList": "prop65"
+            }
+          ],
+          "severity": "warn",
+          "when": [
+            {
+              "attribute": "prop65_cancer_substances",
+              "minItems": 1
+            }
+          ],
+          "unless": [
+            {
+              "attribute": "prop65_confirmed_off_list",
+              "values": [
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "id": "substance-reproduction-dans-liste",
+          "then": [
+            {
+              "attribute": "prop65_reproductive_substances",
+              "inList": "prop65"
+            }
+          ],
+          "severity": "warn",
+          "when": [
+            {
+              "attribute": "prop65_reproductive_substances",
+              "minItems": 1
+            }
+          ],
+          "unless": [
+            {
+              "attribute": "prop65_confirmed_off_list",
+              "values": [
+                true
+              ]
+            }
+          ]
+        }
+      ],
+      "display": {
+        "placements": [
+          "product_page"
+        ],
+        "textRef": "us-ca-prop65-internet",
+        "variants": {
+          "key": "{prop65_label}.{prop65_warning}.{prop65_variant}",
+          "keys": [
+            "court_ancien.cancer.1",
+            "court_ancien.cancer_et_reproduction_distinctes.1",
+            "court_ancien.cancer_et_reproduction_meme_substance.1",
+            "court_ancien.reproduction.1",
+            "court_nouveau.cancer.1",
+            "court_nouveau.cancer.2",
+            "court_nouveau.cancer_et_reproduction_distinctes.1",
+            "court_nouveau.cancer_et_reproduction_distinctes.2",
+            "court_nouveau.cancer_et_reproduction_meme_substance.1",
+            "court_nouveau.cancer_et_reproduction_meme_substance.2",
+            "court_nouveau.reproduction.1",
+            "court_nouveau.reproduction.2",
+            "long.cancer.1",
+            "long.cancer_et_reproduction_distinctes.1",
+            "long.cancer_et_reproduction_meme_substance.1",
+            "long.reproduction.1"
+          ]
+        },
+        "languages": {
+          "fixed": [
+            "en"
+          ]
+        },
+        "everywhere": true,
+        "logo": "prop65-triangle"
+      },
+      "meta": {
+        "status": "active",
+        "proof": "P",
+        "source": "https://www.law.cornell.edu/regulations/california/27-CCR-25603",
+        "verifiedOn": "2026-11-30",
+        "extraSources": [
+          "https://www.law.cornell.edu/regulations/california/27-CCR-25602",
+          "https://www.law.cornell.edu/regulations/california/27-CCR-25600.2",
+          "https://oehha.ca.gov/sites/default/files/media/2025-01/fsor112624approval_0.pdf",
+          "https://california.public.law/codes/health_and_safety_code_section_25249.11"
+        ],
+        "externalList": {
+          "name": "prop65",
+          "publisher": "OEHHA",
+          "page": "https://oehha.ca.gov/proposition-65/proposition-65-list",
+          "embeddedVersion": "2026-07-31",
+          "diffKey": [
+            "nom",
+            "cas",
+            "type_toxicite"
+          ],
+          "checkFrequency": "monthly",
+          "publication": "human_review",
+          "file": "https://oehha.ca.gov/sites/default/files/media/2025-01/p65chemicalslist.csv",
+          "enforceableAfterMonths": 12
+        }
+      }
+    }
+  ],
+  "templates": [],
+  "pending": [],
+  "texts": {
+    "us-ca-prop65-categories-speciales.texte_fournisseur": {
+      "en": "{prop65_free_text}"
+    },
+    "us-ca-prop65-internet.court_ancien.cancer_et_reproduction_distinctes.1": {
+      "en": "{prop65_signal_word} Cancer and Reproductive Harm -- www.P65Warnings.ca.gov."
+    },
+    "us-ca-prop65-internet.court_ancien.cancer_et_reproduction_meme_substance.1": {
+      "en": "{prop65_signal_word} Cancer and Reproductive Harm -- www.P65Warnings.ca.gov."
+    },
+    "us-ca-prop65-internet.court_ancien.cancer.1": {
+      "en": "{prop65_signal_word} Cancer -- www.P65Warnings.ca.gov."
+    },
+    "us-ca-prop65-internet.court_ancien.reproduction.1": {
+      "en": "{prop65_signal_word} Reproductive Harm -- www.P65Warnings.ca.gov."
+    },
+    "us-ca-prop65-internet.court_nouveau.cancer_et_reproduction_distinctes.1": {
+      "en": "{prop65_signal_word} Risk of cancer from exposure to {prop65_cancer_substances} and reproductive harm from exposure to {prop65_reproductive_substances}. See www.P65Warnings.ca.gov."
+    },
+    "us-ca-prop65-internet.court_nouveau.cancer_et_reproduction_distinctes.2": {
+      "en": "{prop65_signal_word} Can expose you to {prop65_cancer_substances}, a carcinogen, and {prop65_reproductive_substances}, a reproductive toxicant. See www.P65Warnings.ca.gov."
+    },
+    "us-ca-prop65-internet.court_nouveau.cancer_et_reproduction_meme_substance.1": {
+      "en": "{prop65_signal_word} Risk of cancer and reproductive harm from exposure to {prop65_substances}. See www.P65Warnings.ca.gov."
+    },
+    "us-ca-prop65-internet.court_nouveau.cancer_et_reproduction_meme_substance.2": {
+      "en": "{prop65_signal_word} Can expose you to {prop65_substances}, a carcinogen and reproductive toxicant. See www.P65Warnings.ca.gov."
+    },
+    "us-ca-prop65-internet.court_nouveau.cancer.1": {
+      "en": "{prop65_signal_word} Cancer risk from exposure to {prop65_substances}. See www.P65Warnings.ca.gov."
+    },
+    "us-ca-prop65-internet.court_nouveau.cancer.2": {
+      "en": "{prop65_signal_word} Can expose you to {prop65_substances}, a carcinogen. See www.P65Warnings.ca.gov."
+    },
+    "us-ca-prop65-internet.court_nouveau.reproduction.1": {
+      "en": "{prop65_signal_word} Risk of reproductive harm from exposure to {prop65_substances}. See www.P65Warnings.ca.gov."
+    },
+    "us-ca-prop65-internet.court_nouveau.reproduction.2": {
+      "en": "{prop65_signal_word} Can expose you to {prop65_substances}, a reproductive toxicant. See www.P65Warnings.ca.gov."
+    },
+    "us-ca-prop65-internet.long.cancer_et_reproduction_distinctes.1": {
+      "en": "{prop65_signal_word} This product can expose you to chemicals including {prop65_cancer_substances}, which {prop65_cancer_substances|is|are} known to the State of California to cause cancer, and {prop65_reproductive_substances}, which {prop65_reproductive_substances|is|are} known to the State of California to cause birth defects or other reproductive harm. For more information go to www.P65Warnings.ca.gov."
+    },
+    "us-ca-prop65-internet.long.cancer_et_reproduction_meme_substance.1": {
+      "en": "{prop65_signal_word} This product can expose you to {prop65_substances||chemicals including }{prop65_substances}, which {prop65_substances|is|are} known to the State of California to cause cancer and birth defects or other reproductive harm. For more information go to www.P65Warnings.ca.gov."
+    },
+    "us-ca-prop65-internet.long.cancer.1": {
+      "en": "{prop65_signal_word} This product can expose you to {prop65_substances||chemicals including }{prop65_substances}, which {prop65_substances|is|are} known to the State of California to cause cancer. For more information go to www.P65Warnings.ca.gov."
+    },
+    "us-ca-prop65-internet.long.reproduction.1": {
+      "en": "{prop65_signal_word} This product can expose you to {prop65_substances||chemicals including }{prop65_substances}, which {prop65_substances|is|are} known to the State of California to cause birth defects or other reproductive harm. For more information go to www.P65Warnings.ca.gov."
+    }
+  },
+  "containers": {},
+  "hash": "69981726336f83f379749ecf8cdf62216e8a2e47e9aeda46ac32bfa4d60d33c6"
+}
