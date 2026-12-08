@@ -69,7 +69,7 @@ No. The rules and the OEHHA list are inside the plugin; nothing is sent to us or
 
 ## Trianglo Pro
 
-Trianglo Pro is for stores with many products: it sets the warnings of a whole catalogue in one go and shows them at a glance in the product list. It is sold on https://hollaby.com/trianglo/ with e-mail support.
+Trianglo Pro is for stores with many products: it sets the warnings of a whole catalogue in one go and shows them at a glance in the product list. It will be sold on https://hollaby.com/trianglo/ with e-mail support.
 
 * Warnings set by group, by category, tag or SKU prefix, with one answer for all the products of the group
 * A column in the product list that shows the form of each warning, or why a product has none

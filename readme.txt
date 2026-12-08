@@ -1,5 +1,5 @@
 === Trianglo: Prop 65 Warnings for WooCommerce ===
-Contributors: hollaby
+Contributors: hollabydev
 Tags: prop 65, proposition 65, california, warning, woocommerce
 Requires at least: 7.0
 Tested up to: 7.1
@@ -40,7 +40,7 @@ Each screen of the plugin has a "Help and documentation" link. An optional "Comp
 
 = Trianglo Pro =
 
-Trianglo Pro is for stores with many products: it sets the warnings of a whole catalogue in one go and shows them at a glance in the product list. It is sold on https://hollaby.com/trianglo/ with e-mail support.
+Trianglo Pro is for stores with many products: it sets the warnings of a whole catalogue in one go and shows them at a glance in the product list. It will be sold on https://hollaby.com/trianglo/ with e-mail support.
 
 * Warnings set by group, by category, tag or SKU prefix, with one answer for all the products of the group
 * A column in the product list that shows the form of each warning, or why a product has none
