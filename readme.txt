@@ -2,15 +2,17 @@
 Contributors: hollabydev
 Tags: prop 65, proposition 65, california, warning, woocommerce
 Requires at least: 7.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 0.1.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-The exact California Prop 65 warning (27 CCR 25603) from your answers, on the product page with the warning symbol.
+Trianglo writes the exact California Prop 65 warning of 27 CCR 25603, with the chemical named, and shows it on your product pages.
 
 == Description ==
+
+Trianglo writes the exact California Prop 65 warning of 27 CCR 25603, with the chemical named, and shows it on your product pages.
 
 Selling to California? A product that can expose buyers to a listed chemical needs a Prop 65 warning on its product page, in the exact words of the regulation. Trianglo writes those words from your answers.
 
@@ -36,7 +38,7 @@ Official warnings and documentation on the Trianglo site:
 * Help: https://hollaby.com/trianglo/help/
 * Which chemical name to use: https://hollaby.com/trianglo/help/which-chemical-name/
 
-Each screen of the plugin has a "Help and documentation" link. An optional "Compliance information by Trianglo" link in your store footer stays off until you tick it.
+Trianglo adds no admin screen: everything is in the Prop 65 tab of each product, and the help is on the Trianglo site, at the links above. It adds no link or credit to your store.
 
 = Trianglo Pro =
 
@@ -78,6 +80,13 @@ Not yet. A variation shows the warning of its product.
 = Does Trianglo send data outside my site? =
 
 No. The rules and the OEHHA list are inside the plugin; nothing is sent to us or to anyone else.
+
+== Screenshots ==
+
+1. The exact Prop 65 warning under the price, with the warning symbol and the bold signal word.
+2. The Prop 65 tab of a product: answer about the chemical and the label, and see the exact warning before you update the product.
+3. A signal word the old short warning does not allow is refused, and the product keeps its warning.
+4. The warning on a phone, under the price.
 
 == Changelog ==
 

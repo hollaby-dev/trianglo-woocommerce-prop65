@@ -2,10 +2,10 @@
 /**
  * Error raised by Money, with the same codes as packages/engine/src/money.ts.
  *
- * @package Cfb\Prop65
+ * @package Trianglo
  */
 
-namespace Cfb\Prop65\Engine;
+namespace Trianglo\Engine;
 
 /**
  * Invalid amount, rounding or digits. Codes: invalid_decimal, negative, not_integer,

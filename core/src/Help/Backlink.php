@@ -2,10 +2,12 @@
 /**
  * Links from the plugin to its own site: help link in the admin screens, optional storefront credit.
  *
- * @package Cfb\Prop65
+ * @package Trianglo
  */
 
-namespace Cfb\Prop65\Help;
+namespace Trianglo\Help;
+
+use Trianglo\Assets;
 
 /**
  * Two links, shared by the five plugins (T429).
@@ -24,7 +26,7 @@ final class Backlink {
 	const OPTION = '_credit_link';
 
 	/**
-	 * Option prefix of the plugin, such as `cfb_consigne`.
+	 * Option prefix of the plugin, such as `leergo`.
 	 *
 	 * @var string
 	 */
@@ -83,6 +85,7 @@ final class Backlink {
 	 * Hooks the admin footer, the save of the choice and the storefront footer.
 	 */
 	public function register(): void {
+		add_action( 'admin_enqueue_scripts', array( $this, 'adminStyle' ) );
 		add_action( 'in_admin_footer', array( $this, 'adminFooter' ) );
 		add_action( 'admin_post_' . $this->prefix . '_credit', array( $this, 'save' ) );
 		add_action( 'wp_footer', array( $this, 'storefrontFooter' ) );
@@ -164,6 +167,55 @@ final class Backlink {
 	}
 
 	/**
+	 * Tags and attributes of adminHtml() and creditHtml(), for wp_kses() at output. Pure.
+	 *
+	 * @return array Allowed HTML, as wp_kses() takes it.
+	 */
+	public static function allowedHtml(): array {
+		$common = array(
+			'id'    => true,
+			'class' => true,
+		);
+		return array(
+			'div'    => $common + array( 'style' => true ),
+			'p'      => $common + array( 'role' => true ),
+			'a'      => $common + array(
+				'href'   => true,
+				'target' => true,
+				'rel'    => true,
+			),
+			'span'   => $common,
+			'form'   => $common + array(
+				'method' => true,
+				'action' => true,
+			),
+			'label'  => $common + array( 'for' => true ),
+			'input'  => $common + array(
+				'type'    => true,
+				'name'    => true,
+				'value'   => true,
+				'checked' => true,
+			),
+			'button' => $common + array(
+				'type' => true,
+				'name' => true,
+			),
+		);
+	}
+
+	/**
+	 * `admin_enqueue_scripts`: keeps the footer block from covering the last buttons of the plugin screens.
+	 */
+	public function adminStyle(): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reads which screen is shown.
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		if ( $this->isOwnPage( $page ) ) {
+			// The footer is taller than the 65 px WordPress keeps for it: in the flow, it no longer covers the last buttons.
+			Assets::style( Assets::handle( $this->prefix, 'help-footer' ), '#wpfooter{position:relative;}' );
+		}
+	}
+
+	/**
 	 * `in_admin_footer`: the block, on the screens of this plugin for those who manage the shop.
 	 */
 	public function adminFooter(): void {
@@ -175,7 +227,7 @@ final class Backlink {
 		$nonce = wp_nonce_field( $this->prefix . '_credit', '_wpnonce', true, false );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display of a saved notice only.
 		$saved = isset( $_GET['cfb_credit'] );
-		echo $this->adminHtml( get_user_locale(), get_option( $this->prefix . self::OPTION ), admin_url( 'admin-post.php?action=' . $this->prefix . '_credit&back=' . rawurlencode( $page ) ), $nonce, $saved ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- adminHtml() escapes each part.
+		echo wp_kses( $this->adminHtml( get_user_locale(), get_option( $this->prefix . self::OPTION ), admin_url( 'admin-post.php?action=' . $this->prefix . '_credit&back=' . rawurlencode( $page ) ), $nonce, $saved ), self::allowedHtml() );
 	}
 
 	/**
@@ -186,7 +238,7 @@ final class Backlink {
 			wp_die( esc_html__( 'You are not allowed to change the store settings.', 'trianglo' ), '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( $this->prefix . '_credit' );
-		update_option( $this->prefix . self::OPTION, isset( $_POST['credit'] ) && '1' === $_POST['credit'] ? '1' : '0', false );
+		update_option( $this->prefix . self::OPTION, isset( $_POST['credit'] ) && '1' === sanitize_key( wp_unslash( $_POST['credit'] ) ) ? '1' : '0', false );
 		$back = isset( $_GET['back'] ) ? sanitize_key( wp_unslash( $_GET['back'] ) ) : '';
 		if ( ! $this->isOwnPage( $back ) ) {
 			$back = str_replace( '_', '-', $this->prefix );
@@ -199,6 +251,6 @@ final class Backlink {
 	 * `wp_footer`: the credit link, only when the merchant ticked it.
 	 */
 	public function storefrontFooter(): void {
-		echo $this->creditHtml( get_option( $this->prefix . self::OPTION ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- creditHtml() escapes each part.
+		echo wp_kses( $this->creditHtml( get_option( $this->prefix . self::OPTION ) ), self::allowedHtml() );
 	}
 }

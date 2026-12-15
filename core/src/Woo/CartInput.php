@@ -2,16 +2,16 @@
 /**
  * Engine input from a WooCommerce cart (docs/03-woocommerce.md 2.1 and 2.2).
  *
- * @package Cfb\Prop65
+ * @package Trianglo
  */
 
-namespace Cfb\Prop65\Woo;
+namespace Trianglo\Woo;
 
 /**
  * Reads the cart, the customer and the tax settings once per calculation and gives the
  * engine input, the tax treatment of each line and the context of `FeeAdapter::plan()`.
  *
- * Product attributes: private meta `_cfb_<attribute>` holding the value as JSON
+ * Product attributes: private meta `_hollaby_<attribute>` holding the value as JSON
  * (`"de-einweg"`, `6`, `true`, `["GHS02"]`), so that numbers, booleans and lists keep their
  * type in postmeta, which stores strings. A value that is not valid JSON is read as a plain
  * string. A variation takes its own meta first, then the one of its parent product.
@@ -21,7 +21,7 @@ class CartInput {
 	/**
 	 * Prefix of the product meta that hold the attributes.
 	 */
-	const META_PREFIX = '_cfb_';
+	const META_PREFIX = '_hollaby_';
 
 	/**
 	 * Text domain of the shared core (renamed per plugin by the build, T121).
@@ -141,7 +141,7 @@ class CartInput {
 			);
 		}
 		$input = array(
-			'date'                => \Cfb\Prop65\Clock::today(),
+			'date'                => \Trianglo\Clock::today(),
 			'channel'             => 'online',
 			'destination'         => null === $place ? self::destination( $customer ) : self::address( $place['country'], $place['state'], $place['postcode'] ?? '' ),
 			'market'              => self::address( WC()->countries->get_base_country(), WC()->countries->get_base_state(), WC()->countries->get_base_postcode() ),
@@ -174,7 +174,7 @@ class CartInput {
 	}
 
 	/**
-	 * Attributes of a product: its `_cfb_*` meta, then those of its parent.
+	 * Attributes of a product: its `_hollaby_*` meta, then those of its parent.
 	 *
 	 * @param \WC_Product $product Product or variation.
 	 * @return array Attribute => value.
@@ -204,7 +204,7 @@ class CartInput {
 	}
 
 	/**
-	 * Attributes from meta pairs: `_cfb_<attribute>` only, first one wins. Pure.
+	 * Attributes from meta pairs: `_hollaby_<attribute>` only, first one wins. Pure.
 	 *
 	 * @param array $pairs List of array( key, value ).
 	 * @return array Attribute => value.
@@ -296,7 +296,25 @@ class CartInput {
 		foreach ( $compound as $c ) {
 			$factor *= 1 + $c / 100;
 		}
-		return FeeAdapter::rateText( sprintf( '%.4F', max( 0.0, ( $factor - 1 ) * 100 ) ) );
+		return self::rateText( sprintf( '%.4F', max( 0.0, ( $factor - 1 ) * 100 ) ) );
+	}
+
+	/**
+	 * Rate as a canonical decimal string ("19.0000" gives "19", "5.50" gives "5.5").
+	 *
+	 * @param mixed $rate Rate in percent.
+	 * @return string Decimal string.
+	 */
+	public static function rateText( $rate ): string {
+		$text = trim( (string) $rate );
+		if ( ! preg_match( '/^\d+(\.\d+)?$/', $text ) ) {
+			return '0';
+		}
+		if ( false !== strpos( $text, '.' ) ) {
+			$text = rtrim( rtrim( $text, '0' ), '.' );
+		}
+		$text = ltrim( $text, '0' );
+		return '' === $text || '.' === $text[0] ? '0' . $text : $text;
 	}
 
 	/**
@@ -367,7 +385,7 @@ class CartInput {
 		$a = array( 'country' => $country );
 		if ( '' !== (string) $state ) {
 			$a['province'] = (string) $state;
-		} elseif ( 'GB' === $country && \Cfb\Prop65\Engine\UkPostcode::walesCertain( (string) $postcode ) ) {
+		} elseif ( 'GB' === $country && \Trianglo\Engine\UkPostcode::walesCertain( (string) $postcode ) ) {
 			$a['province'] = 'WLS';
 		}
 		return $a;

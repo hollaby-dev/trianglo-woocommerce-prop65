@@ -2,14 +2,14 @@
 /**
  * Date of the day for the rules (T138).
  *
- * @package Cfb\Prop65
+ * @package Trianglo
  */
 
-namespace Cfb\Prop65;
+namespace Trianglo;
 
 /**
  * One place for "today" (site time zone): carts, notices, setup and rules screens read the rules
- * in force at this date. The `cfb_core_today` filter lets the end-to-end tests play a date of the
+ * in force at this date. The `trianglo_today` filter (`<prefix>_today` once built, tools/woo-build.ts) lets the end-to-end tests play a date of the
  * rules (the UK deposit starts on 2027-10-01); a value that is not a `YYYY-MM-DD` date is ignored.
  */
 final class Clock {
@@ -22,7 +22,7 @@ final class Clock {
 	public static function today(): string {
 		$today = function_exists( 'wp_date' ) ? (string) wp_date( 'Y-m-d' ) : gmdate( 'Y-m-d' );
 		if ( function_exists( 'apply_filters' ) ) {
-			$filtered = apply_filters( 'cfb_core_today', $today );
+			$filtered = apply_filters( 'trianglo_today', $today );
 			if ( is_string( $filtered ) && 1 === preg_match( '/^\d{4}-\d{2}-\d{2}$/', $filtered ) ) {
 				return $filtered;
 			}

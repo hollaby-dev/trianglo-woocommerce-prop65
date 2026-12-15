@@ -3,12 +3,12 @@
  * Plain-language messages of the Prop 65 refusals and notices, and labels of the rule values
  * (same wording as packages/prop65/locales/en.json, translated by gettext).
  *
- * @package Cfb\Prop65
+ * @package Trianglo
  */
 
-namespace Cfb\Prop65\Prop65;
+namespace Trianglo\Prop65;
 
-use Cfb\Prop65\Clock;
+use Trianglo\Clock;
 
 /**
  * Runs inside WordPress only (gettext). Codes come from WarningText; values of the rules

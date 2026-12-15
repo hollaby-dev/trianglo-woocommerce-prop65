@@ -3,13 +3,15 @@
  * "Prop 65" tab of the product screen and column of the product list (docs/03-woocommerce.md
  * 3.13, A2-prop65.md 4 and 6).
  *
- * @package Cfb\Prop65
+ * @package Trianglo
  */
 
-namespace Cfb\Prop65\Prop65;
+namespace Trianglo\Prop65;
 
-use Cfb\Prop65\Admin\AttributeSchema;
-use Cfb\Prop65\Woo\CartInput;
+use Trianglo\Admin\AttributeSchema;
+use Trianglo\Admin\ProductSaveGuard;
+use Trianglo\Assets;
+use Trianglo\Woo\CartInput;
 
 /**
  * The merchant answers what the product can expose to (effect, chemicals), what its label says
@@ -54,7 +56,7 @@ final class ProductPanel {
 	private $bundle;
 
 	/**
-	 * Prefix of ids and names (`cfb_prop65`).
+	 * Prefix of ids and names (`trianglo`).
 	 *
 	 * @var string
 	 */
@@ -360,7 +362,7 @@ final class ProductPanel {
 	 * @return string YYYY-MM-DD.
 	 */
 	private static function today(): string {
-		return \Cfb\Prop65\Clock::today();
+		return \Trianglo\Clock::today();
 	}
 
 	/**
@@ -439,7 +441,7 @@ final class ProductPanel {
 		}
 		echo '</div>';
 		$this->preview( $values, is_array( $draft ), $oehha );
-		echo '<script id="' . esc_attr( $id . '_toggle_script' ) . '">' . self::toggleScript( $id ) . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static script with an id made of [a-z0-9_].
+		Assets::script( Assets::handle( $this->prefix, 'prop65-toggle' ), self::toggleScript( $id ) );
 		echo '</div>';
 	}
 
@@ -528,7 +530,7 @@ final class ProductPanel {
 			return;
 		}
 		if ( 'ok' === $r['status'] ) {
-			echo '<p class="form-field" id="' . esc_attr( $id . '_text' ) . '" role="note">' . WarningSymbol::html( $id . '_symbol', __( 'Warning symbol', 'trianglo' ) ) . ' '; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by WarningSymbol.
+			echo '<p class="form-field" id="' . esc_attr( $id . '_text' ) . '" role="note">' . wp_kses( WarningSymbol::html( $id . '_symbol', __( 'Warning symbol', 'trianglo' ) ), WarningSymbol::allowedHtml() ) . ' ';
 			if ( null !== $r['signalWord'] ) {
 				echo '<strong id="' . esc_attr( $id . '_signal' ) . '">' . esc_html( $r['signalWord'] ) . '</strong> ' . esc_html( $r['body'] );
 			} else {
@@ -611,7 +613,7 @@ final class ProductPanel {
 	 */
 	public function save( $product ): void {
 		$bundle = $this->bundle();
-		if ( empty( $bundle['rules'] ) || $product instanceof \WC_Product_Variation ) {
+		if ( empty( $bundle['rules'] ) || $product instanceof \WC_Product_Variation || ! ProductSaveGuard::product( (int) $product->get_id() ) ) {
 			return;
 		}
 		$fields = self::fields( $bundle );
@@ -630,7 +632,7 @@ final class ProductPanel {
 				continue;
 			}
 			$name = $this->prefix . '_' . $key;
-			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce checks woocommerce_meta_nonce before this hook.
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- ProductSaveGuard::product() checked the nonce of the product form above.
 			$raw           = isset( $_POST[ $name ] ) && is_string( $_POST[ $name ] ) ? ( 'text' === $f['type'] ? sanitize_textarea_field( wp_unslash( $_POST[ $name ] ) ) : sanitize_text_field( wp_unslash( $_POST[ $name ] ) ) ) : '';
 			$typed[ $key ] = $raw;
 			$r             = $schema->parse( $key, $raw );
@@ -662,7 +664,7 @@ final class ProductPanel {
 		}
 		if ( array() !== $errors ) {
 			set_transient( $this->draftKey( $product->get_id() ), $typed, 10 * MINUTE_IN_SECONDS );
-			\Cfb\Prop65\Admin\SaveRefusal::add(
+			\Trianglo\Admin\SaveRefusal::add(
 				sprintf(
 					/* translators: 1: product name, 2: reasons. */
 					__( 'Prop 65 warning of "%1$s" not saved, the product keeps its previous warning: %2$s', 'trianglo' ),

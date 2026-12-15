@@ -1,6 +1,6 @@
 {
   "name": "hollaby-dev/trianglo-woocommerce-prop65",
-  "description": "The exact California Prop 65 warning (27 CCR 25603) from your answers, on the product page with the warning symbol.",
+  "description": "Trianglo writes the exact California Prop 65 warning of 27 CCR 25603, with the chemical named, and shows it on your product pages.",
   "type": "wordpress-plugin",
   "keywords": [
     "prop 65",

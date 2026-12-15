@@ -2,10 +2,10 @@
 /**
  * Error raised by the evaluator, with the same codes as packages/engine/src/evaluate.ts.
  *
- * @package Cfb\Prop65
+ * @package Trianglo
  */
 
-namespace Cfb\Prop65\Engine;
+namespace Trianglo\Engine;
 
 /**
  * Invalid input of the engine. Codes: invalid_date, invalid_quantity.

@@ -2,10 +2,10 @@
 /**
  * Rendering of display texts, port of packages/engine/src/render.ts.
  *
- * @package Cfb\Prop65
+ * @package Trianglo
  */
 
-namespace Cfb\Prop65\Engine;
+namespace Trianglo\Engine;
 
 /**
  * Pure functions shared by the product page badge, the admin preview and the tests.

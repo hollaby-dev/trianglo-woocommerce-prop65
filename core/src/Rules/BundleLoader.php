@@ -2,10 +2,10 @@
 /**
  * Loader of the rule bundle embedded in a plugin.
  *
- * @package Cfb\Prop65
+ * @package Trianglo
  */
 
-namespace Cfb\Prop65\Rules;
+namespace Trianglo\Rules;
 
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages are never printed: the screens show their own escaped texts (T403).
 
@@ -107,13 +107,28 @@ final class BundleLoader {
 			return (string) (int) $value; // JSON.stringify(1.0) is "1".
 		}
 		if ( is_float( $value ) ) {
-			// Shortest round-trip digits, like JavaScript, whatever serialize_precision the host sets.
-			$previous = ini_set( 'serialize_precision', '-1' ); // phpcs:ignore WordPress.PHP.IniSet.Risky -- restored at once.
-			$json     = self::jsonText( $value );
-			if ( false !== $previous ) {
-				ini_set( 'serialize_precision', $previous ); // phpcs:ignore WordPress.PHP.IniSet.Risky
+			return self::shortestFloat( $value );
+		}
+		return self::jsonText( $value );
+	}
+
+	/**
+	 * Shortest decimal text that reads back as the same float, like JavaScript's String(x), without
+	 * touching the host's serialize_precision (WordPress.org discourages ini_set). A value that only
+	 * an exponent can write keeps PHP's own JSON text.
+	 *
+	 * @param float $value Finite or not.
+	 * @return string JSON number.
+	 */
+	public static function shortestFloat( float $value ): string {
+		if ( ! is_finite( $value ) ) {
+			return self::jsonText( $value );
+		}
+		for ( $digits = 1; $digits <= 17; $digits++ ) {
+			$text = str_replace( ',', '.', sprintf( '%.' . $digits . 'G', $value ) );
+			if ( (float) $text === $value ) {
+				return false === stripos( $text, 'E' ) ? $text : self::jsonText( $value );
 			}
-			return $json;
 		}
 		return self::jsonText( $value );
 	}

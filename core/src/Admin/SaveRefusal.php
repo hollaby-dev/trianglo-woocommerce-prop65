@@ -2,10 +2,10 @@
 /**
  * A refused part of a product save, without the green "Product updated" next to it (T397).
  *
- * @package Cfb\Prop65
+ * @package Trianglo
  */
 
-namespace Cfb\Prop65\Admin;
+namespace Trianglo\Admin;
 
 /**
  * WooCommerce shows the refusal in red at the top of the edit screen, but WordPress also adds

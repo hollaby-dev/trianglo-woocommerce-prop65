@@ -2,15 +2,15 @@
 /**
  * OEHHA Proposition 65 list embedded in the plugin (T325, docs/03-woocommerce-2.md 3.32).
  *
- * @package Cfb\Prop65
+ * @package Trianglo
  */
 
-namespace Cfb\Prop65\Prop65;
+namespace Trianglo\Prop65;
 
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages are never printed: the screens show their own escaped texts (T403).
 
-use Cfb\Prop65\Rules\BundleError;
-use Cfb\Prop65\Rules\BundleLoader;
+use Trianglo\Rules\BundleError;
+use Trianglo\Rules\BundleLoader;
 
 /**
  * Reads `oehha.list.json` (written by tools/woo-prop65-list.ts from the list of the Shopify app,

@@ -2,7 +2,7 @@
   "format": 1,
   "rulesFormat": 1,
   "obligation": "prop65",
-  "sourceHash": "3aa953f9df97e574b42b8d745f4e3128089887bc130896f128850b213c89813c",
+  "sourceHash": "2fa1d2282d00cfed98e72bb806e38b5561518aa99a07f454721f99b384a9a305",
   "rules": [
     {
       "id": "us-ca-prop65-categories-speciales",
@@ -504,5 +504,5 @@
     }
   },
   "containers": {},
-  "hash": "69981726336f83f379749ecf8cdf62216e8a2e47e9aeda46ac32bfa4d60d33c6"
+  "hash": "1125d91dae872065dd7d26c6059e59fa97ce6994ded0e1c7a529150cd77916da"
 }

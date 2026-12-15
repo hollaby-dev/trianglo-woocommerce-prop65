@@ -2,10 +2,10 @@
 /**
  * UK postcode, without the table of the nations (T138, port of packages/engine/src/uk-postcode.ts).
  *
- * @package Cfb\Prop65
+ * @package Trianglo
  */
 
-namespace Cfb\Prop65\Engine;
+namespace Trianglo\Engine;
 
 /**
  * WooCommerce has no state for the United Kingdom, so a UK address reaches the engine without a

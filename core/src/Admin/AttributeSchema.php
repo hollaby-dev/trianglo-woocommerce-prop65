@@ -3,10 +3,10 @@
  * Product attributes a plugin asks for, and how a form value becomes a stored value
  * (docs/03-woocommerce.md 2.2).
  *
- * @package Cfb\Prop65
+ * @package Trianglo
  */
 
-namespace Cfb\Prop65\Admin;
+namespace Trianglo\Admin;
 
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages are never printed: the screens show their own escaped texts (T403).
 
@@ -17,7 +17,7 @@ namespace Cfb\Prop65\Admin;
  * semicolons or new lines (never commas: chemical names such as "1,3-Butadiene" have some) and
  * stored as a JSON list; a `list` with `options` (value => label) takes only those values, one
  * box each in the wizard (toy warnings, T396); a `date` is YYYY-MM-DD.
- * Values are stored as JSON in `_cfb_<key>` (read by `Woo\CartInput`).
+ * Values are stored as JSON in `_hollaby_<key>` (read by `Woo\CartInput`).
  */
 final class AttributeSchema {
 
@@ -62,10 +62,10 @@ final class AttributeSchema {
 	 * Meta key of an attribute.
 	 *
 	 * @param string $key Attribute.
-	 * @return string `_cfb_<key>`.
+	 * @return string `_hollaby_<key>`.
 	 */
 	public static function metaKey( string $key ): string {
-		return '_cfb_' . $key;
+		return '_hollaby_' . $key;
 	}
 
 	/**

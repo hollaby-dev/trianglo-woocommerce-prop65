@@ -2,10 +2,10 @@
 /**
  * Shared core of the cfb WooCommerce plugins.
  *
- * @package Cfb\Prop65
+ * @package Trianglo
  */
 
-namespace Cfb\Prop65;
+namespace Trianglo;
 
 /**
  * Version and platform requirements of the shared core.
@@ -33,14 +33,17 @@ final class Core {
 	}
 
 	/**
-	 * Paid edition (T403, docs/03-woocommerce-3.md 3.38): its classes, such as the bulk assistant,
-	 * are absent from the free edition built by tools/woo-build.ts. Screens that keep a function in
+	 * Paid edition (T403, docs/03-woocommerce-3.md 3.38): the free edition built by
+	 * tools/woo-build.ts has neither the paid classes nor the paid blocks, this one included. No
+	 * class is looked up by name: each plugin ships only the classes of its obligation (T502), so
+	 * the bulk assistant is absent from some paid plugins too. Screens that keep a function in
 	 * both editions word their help for the edition they run in.
 	 *
 	 * @return bool True in the paid edition.
 	 */
 	public static function pro(): bool {
-		return class_exists( __NAMESPACE__ . '\\Admin\\AttributeWizard' );
+		$pro = false;
+		return $pro;
 	}
 
 	/**
@@ -49,9 +52,27 @@ final class Core {
 	 * Called by each plugin on `init`.
 	 */
 	public static function loadTextdomain(): void {
-		// The packaging (T223) and delivery fee (T227) strings have their own file: each stays under 100 KB.
-		foreach ( array( 'trianglo-', 'trianglo-packaging-', 'trianglo-delivery-fee-' ) as $file ) {
-			load_textdomain( 'trianglo', dirname( __DIR__ ) . '/languages/' . $file . determine_locale() . '.mo' );
+		$dir    = dirname( __DIR__ ) . '/languages/';
+		$locale = self::fileLocale( determine_locale(), $dir );
+		// The packaging (T223), delivery fee (T227) and places of manufacture (T469) strings have their own file: each stays under 100 KB.
+		foreach ( array( 'trianglo-', 'trianglo-packaging-', 'trianglo-delivery-fee-', 'trianglo-fabrication-' ) as $file ) {
+			load_textdomain( 'trianglo', $dir . $file . $locale . '.mo' );
 		}
+	}
+
+	/**
+	 * Locale whose translation files are loaded (T453): a French variant without its own file
+	 * (fr_BE, fr_CA, fr_CH, fr_LU) reads the fr_FR files, so that a Belgian store gets the French
+	 * admin of Tribino. Plugins without French files (Leergo) stay in English either way.
+	 *
+	 * @param string $locale WordPress locale, such as fr_BE.
+	 * @param string $dir    Folder of the translation files, with its trailing slash.
+	 * @return string The locale itself, or fr_FR.
+	 */
+	public static function fileLocale( string $locale, string $dir ): string {
+		if ( 1 === preg_match( '/^fr_[A-Z]{2}$/', $locale ) && 'fr_FR' !== $locale && ! file_exists( $dir . 'trianglo-' . $locale . '.l10n.php' ) ) {
+			return 'fr_FR';
+		}
+		return $locale;
 	}
 }

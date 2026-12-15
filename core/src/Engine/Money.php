@@ -2,10 +2,10 @@
 /**
  * Money of the engine, port of packages/engine/src/money.ts.
  *
- * @package Cfb\Prop65
+ * @package Trianglo
  */
 
-namespace Cfb\Prop65\Engine;
+namespace Trianglo\Engine;
 
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages are never printed: the screens show their own escaped texts (T403).
 

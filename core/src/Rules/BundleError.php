@@ -2,10 +2,10 @@
 /**
  * Error raised when a rule bundle cannot be used.
  *
- * @package Cfb\Prop65
+ * @package Trianglo
  */
 
-namespace Cfb\Prop65\Rules;
+namespace Trianglo\Rules;
 
 /**
  * Codes: unreadable, invalid_json, unsupported_format, hash_mismatch, wrong_obligation.

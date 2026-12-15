@@ -3,15 +3,15 @@
  * Exact Prop 65 warning text of a product (27 CCR 25603), port of `warningText` of
  * packages/prop65/src/warning-text.ts (docs/03-woocommerce.md 3.13).
  *
- * @package Cfb\Prop65
+ * @package Trianglo
  */
 
-namespace Cfb\Prop65\Prop65;
+namespace Trianglo\Prop65;
 
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages are never printed: the screens show their own escaped texts (T403).
 
-use Cfb\Prop65\Engine\Evaluator;
-use Cfb\Prop65\Engine\Render;
+use Trianglo\Engine\Evaluator;
+use Trianglo\Engine\Render;
 
 /**
  * No wording and no legal date in this class: the product data go on a fictitious cart line

@@ -3,14 +3,16 @@
  * Product page notice: "zzgl. 0,25 EUR Pfand  EINWEG" next to the price, in classic and
  * block themes (docs/03-woocommerce.md 2.3 and 3.6).
  *
- * @package Cfb\Prop65
+ * @package Trianglo
  */
 
-namespace Cfb\Prop65\Woo;
+namespace Trianglo\Woo;
 
-use Cfb\Prop65\Engine\Evaluator;
-use Cfb\Prop65\Engine\Money;
-use Cfb\Prop65\Engine\Render;
+use Trianglo\Assets;
+use Trianglo\Core;
+use Trianglo\Engine\Evaluator;
+use Trianglo\Engine\Money;
+use Trianglo\Engine\Render;
 
 /**
  * The notice is the result of the engine on the product alone (quantity 1, same customer
@@ -46,7 +48,7 @@ final class DisplayAdapter {
 	private $bundle;
 
 	/**
-	 * Prefix of ids, block name and variation data (`cfb_consigne`).
+	 * Prefix of ids, block name and variation data (`leergo`).
 	 *
 	 * @var string
 	 */
@@ -107,10 +109,10 @@ final class DisplayAdapter {
 	/**
 	 * Name of the block of the plugin.
 	 *
-	 * @return string `cfb/<prefix>-notice`.
+	 * @return string `<prefix>/notice` (`leergo/notice`).
 	 */
 	public function blockName(): string {
-		return 'cfb/' . str_replace( '_', '-', $this->prefix ) . '-notice';
+		return str_replace( '_', '-', $this->prefix ) . '/notice';
 	}
 
 	/**
@@ -268,7 +270,7 @@ final class DisplayAdapter {
 				$h .= ' <span id="' . self::attr( $item . '-mention' ) . '" class="cfb-notice__mention" data-cfb-size="' . self::attr( 'au_moins_prix' === $n['mentionSize'] ? 'price' : 'text' ) . '">' . self::text( $n['mention'] ) . '</span>';
 			}
 			if ( '' !== $n['infoUrl'] ) {
-				$h .= ' <a id="' . self::attr( $item . '-info' ) . '" class="cfb-notice__info" href="' . self::attr( $n['infoUrl'] ) . '" target="_blank" rel="noopener">' . self::text( $info_label ) . '</a>';
+				$h .= ' <a id="' . self::attr( $item . '-info' ) . '" class="cfb-notice__info" href="' . esc_url( $n['infoUrl'] ) . '" target="_blank" rel="noopener">' . self::text( $info_label ) . '</a>';
 			}
 			$html[] = $h . '</span>';
 		}
@@ -288,10 +290,87 @@ final class DisplayAdapter {
 		$out   = '';
 		foreach ( (array) $parts as $k => $part ) {
 			$out .= 1 === $k % 2
-				? '<a id="' . self::attr( $item . '-link-' . intdiv( $k, 2 ) ) . '" class="cfb-notice__link" href="' . self::attr( 'https://' . strtolower( $part ) . '/' ) . '" target="_blank" rel="noopener">' . self::text( $part, $verbatim ) . '</a>'
+				? '<a id="' . self::attr( $item . '-link-' . intdiv( $k, 2 ) ) . '" class="cfb-notice__link" href="' . esc_url( 'https://' . strtolower( $part ) . '/' ) . '" target="_blank" rel="noopener">' . self::text( $part, $verbatim ) . '</a>'
 				: self::text( $part, $verbatim );
 		}
 		return $out;
+	}
+
+	/**
+	 * Tags and attributes the notice is made of (innerHtml(), html() and the Prop 65 symbol of
+	 * WarningSymbol), for wp_kses() on everything handed to WordPress. Pure.
+	 *
+	 * @return array Allowed HTML, as wp_kses() takes it.
+	 */
+	public static function allowedHtml(): array {
+		$common = array(
+			'id'    => true,
+			'class' => true,
+		);
+		return array(
+			'p'       => $common + array(
+				'role'             => true,
+				'aria-live'        => true,
+				'hidden'           => true,
+				'data-cfb-product' => true,
+				'data-cfb-key'     => true,
+			),
+			'span'    => $common + array(
+				'role'          => true,
+				'aria-label'    => true,
+				'style'         => true,
+				'data-cfb-rule' => true,
+				'data-cfb-size' => true,
+			),
+			'strong'  => $common,
+			'br'      => array(),
+			'a'       => $common + array(
+				'href'   => true,
+				'target' => true,
+				'rel'    => true,
+			),
+			'svg'     => $common + array(
+				'viewbox'     => true,
+				'width'       => true,
+				'height'      => true,
+				'aria-hidden' => true,
+				'focusable'   => true,
+			),
+			'polygon' => array(
+				'id'              => true,
+				'points'          => true,
+				'fill'            => true,
+				'stroke'          => true,
+				'stroke-width'    => true,
+				'stroke-linejoin' => true,
+			),
+			'rect'    => array(
+				'id'     => true,
+				'x'      => true,
+				'y'      => true,
+				'width'  => true,
+				'height' => true,
+				'rx'     => true,
+				'fill'   => true,
+			),
+			'circle'  => array(
+				'id'   => true,
+				'cx'   => true,
+				'cy'   => true,
+				'r'    => true,
+				'fill' => true,
+			),
+		);
+	}
+
+	/**
+	 * Notice HTML filtered by wp_kses() with allowedHtml(), as it leaves the plugin.
+	 *
+	 * @param string $html HTML built by html() or innerHtml().
+	 * @return string Escaped HTML.
+	 */
+	private static function kses( string $html ): string {
+		return '' === $html ? '' : wp_kses( $html, self::allowedHtml() );
 	}
 
 	/**
@@ -424,7 +503,7 @@ final class DisplayAdapter {
 		if ( function_exists( 'wp_is_block_theme' ) && wp_is_block_theme() ) {
 			return;
 		}
-		echo $this->html( $product, 'classic' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts in html() and innerHtml().
+		echo wp_kses( $this->html( $product, 'classic' ), self::allowedHtml() );
 	}
 
 	/**
@@ -443,7 +522,7 @@ final class DisplayAdapter {
 		if ( 0 === $post_id || (int) get_queried_object_id() !== $post_id ) {
 			return $content;
 		}
-		return $content . $this->html( wc_get_product( $post_id ), 'auto' );
+		return $content . self::kses( $this->html( wc_get_product( $post_id ), 'auto' ) );
 	}
 
 	/**
@@ -457,7 +536,7 @@ final class DisplayAdapter {
 	public function variationData( $data, $product, $variation ) {
 		$dom_id                   = str_replace( '_', '-', $this->prefix ) . '-notice-' . $product->get_id() . '-variation';
 		$notices                  = $this->noticesFor( array( $variation ) )[ $variation->get_id() ];
-		$data[ $this->dataKey() ] = self::innerHtml( $notices, $dom_id, __( 'More information', 'trianglo' ), $this->options );
+		$data[ $this->dataKey() ] = self::kses( self::innerHtml( $notices, $dom_id, __( 'More information', 'trianglo' ), $this->options ) );
 		return $data;
 	}
 
@@ -465,9 +544,12 @@ final class DisplayAdapter {
 	 * Block for the product template of block themes.
 	 */
 	public function registerBlock(): void {
-		$name   = $this->blockName();
-		$handle = str_replace( '_', '-', $this->prefix ) . '-notice-editor';
-		wp_register_script( $handle, '', array( 'wp-blocks', 'wp-element', 'wp-server-side-render' ), '1', true );
+		$name = $this->blockName();
+		if ( \WP_Block_Type_Registry::get_instance()->is_registered( $name ) ) {
+			return;
+		}
+		$handle = Assets::handle( $this->prefix, 'notice-editor' );
+		wp_register_script( $handle, false, array( 'wp-blocks', 'wp-element', 'wp-server-side-render' ), Core::VERSION, true );
 		wp_add_inline_script(
 			$handle,
 			'(function(b,e,s){b.registerBlockType(' . wp_json_encode( $name ) . ',{apiVersion:3,title:' . wp_json_encode( __( 'Compliance notice', 'trianglo' ) ) . ',category:"woocommerce",icon:"info-outline",usesContext:["postId","postType"],supports:{html:false},edit:function(p){return e.createElement(s,{block:' . wp_json_encode( $name ) . ',urlQueryArgs:{post_id:p.context.postId||0}});},save:function(){return null;}});})(wp.blocks,wp.element,wp.serverSideRender);'
@@ -495,7 +577,7 @@ final class DisplayAdapter {
 	 */
 	public function renderBlock( $attributes, $content, $block ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed -- signature of render_callback.
 		$post_id = is_object( $block ) && isset( $block->context['postId'] ) ? (int) $block->context['postId'] : (int) get_the_ID();
-		$html    = $this->html( wc_get_product( $post_id ), 'block' );
+		$html    = self::kses( $this->html( wc_get_product( $post_id ), 'block' ) );
 		if ( '' === $html && defined( 'REST_REQUEST' ) && REST_REQUEST ) {
 			// Editor preview without a product with a notice: say where it will show.
 			return '<p class="cfb-notice cfb-notice--block" id="' . esc_attr( str_replace( '_', '-', $this->prefix ) . '-notice-preview' ) . '">' . esc_html__( 'Compliance notice: shown next to the price of products that need one.', 'trianglo' ) . '</p>';
@@ -510,13 +592,10 @@ final class DisplayAdapter {
 		if ( ! function_exists( 'is_product' ) || ! is_product() ) {
 			return;
 		}
-		$handle = str_replace( '_', '-', $this->prefix ) . '-notice';
-		wp_register_style( $handle, false, array(), '1' );
-		wp_enqueue_style( $handle );
-		wp_add_inline_style( $handle, self::css() );
-		wp_register_script( $handle, '', array( 'jquery' ), '1', true );
-		wp_enqueue_script( $handle );
-		wp_add_inline_script( $handle, self::script() );
+		$handle = Assets::handle( $this->prefix, 'notice' );
+		Assets::style( $handle, self::css() );
+		// Notice of the chosen variation and mention at the size of the price.
+		Assets::file( $handle, 'display-notice', null, array( 'jquery' ) );
 	}
 
 	/**
@@ -534,49 +613,5 @@ final class DisplayAdapter {
 			. '.cfb-notice__info{margin-inline-start:.5em}'
 			. '.cfb-notice__logo svg{display:block}'
 			. 'body:has(.cfb-notice--block) .cfb-notice--auto{display:none}';
-	}
-
-	/**
-	 * Script: notice of the chosen variation, and mention at the size of the price.
-	 *
-	 * @return string JavaScript.
-	 */
-	public static function script(): string {
-		return <<<'JS'
-(function ($) {
-  function priceOf(notice) {
-    var scope = notice.closest('.summary, .product, .wp-block-group, main') || document;
-    return scope.querySelector('p.price, .wc-block-components-product-price, .wp-block-woocommerce-product-price');
-  }
-  function sizeMentions() {
-    document.querySelectorAll('.cfb-notice').forEach(function (notice) {
-      var price = priceOf(notice);
-      if (!price) { return; }
-      var size = parseFloat(getComputedStyle(price).fontSize);
-      notice.querySelectorAll('.cfb-notice__mention[data-cfb-size="price"]').forEach(function (m) {
-        if (parseFloat(getComputedStyle(m).fontSize) < size) { m.style.fontSize = size + 'px'; }
-      });
-    });
-  }
-  var initial = {};
-  document.querySelectorAll('.cfb-notice').forEach(function (n) { initial[n.id] = { html: n.innerHTML, hidden: n.hidden }; });
-  $(document).on('found_variation', 'form.variations_form', function (event, variation) {
-    var product = String($(this).data('product_id'));
-    document.querySelectorAll('.cfb-notice[data-cfb-product="' + product + '"]').forEach(function (n) {
-      var html = variation && variation[n.getAttribute('data-cfb-key')] ? variation[n.getAttribute('data-cfb-key')] : '';
-      n.innerHTML = html.split('-notice-' + product + '-variation').join('-notice-' + product + '-' + n.id.split('-').pop());
-      n.hidden = html === '';
-    });
-    sizeMentions();
-  });
-  $(document).on('reset_data', 'form.variations_form', function () {
-    var product = String($(this).data('product_id'));
-    document.querySelectorAll('.cfb-notice[data-cfb-product="' + product + '"]').forEach(function (n) {
-      if (initial[n.id]) { n.innerHTML = initial[n.id].html; n.hidden = initial[n.id].hidden; }
-    });
-  });
-  $(sizeMentions);
-})(jQuery);
-JS;
 	}
 }

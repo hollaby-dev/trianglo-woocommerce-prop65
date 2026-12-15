@@ -1,6 +1,6 @@
 # Trianglo: Prop 65 Warnings for WooCommerce
 
-The exact California Prop 65 warning (27 CCR 25603) from your answers, on the product page with the warning symbol.
+Trianglo writes the exact California Prop 65 warning of 27 CCR 25603, with the chemical named, and shows it on your product pages.
 
 This is the free edition of [Trianglo](https://hollaby.com/trianglo/), the WooCommerce plugin by [Hollaby](https://hollaby.com/), exactly as it is packaged for each release.
 
@@ -30,7 +30,7 @@ Official warnings and documentation on the Trianglo site:
 * Help: https://hollaby.com/trianglo/help/
 * Which chemical name to use: https://hollaby.com/trianglo/help/which-chemical-name/
 
-Each screen of the plugin has a "Help and documentation" link. An optional "Compliance information by Trianglo" link in your store footer stays off until you tick it.
+Trianglo adds no admin screen: everything is in the Prop 65 tab of each product, and the help is on the Trianglo site, at the links above. It adds no link or credit to your store.
 
 ## Installation
 
@@ -87,6 +87,7 @@ Trianglo Pro is for stores with many products: it sets the warnings of a whole c
 * [Prop 65 old short-form warning: until when it is allowed](https://hollaby.com/trianglo/prop-65-old-short-form-warning/)
 * [Prop 65 short-form warning: the 2025 text with the chemical](https://hollaby.com/trianglo/prop-65-short-form-warning/)
 * [Prop 65 short-form warning: what changed in 2025 and what ends in 2028](https://hollaby.com/trianglo/prop-65-short-form-warning-2025/)
+* [Prop 65 warning generator](https://hollaby.com/trianglo/prop-65-warning-generator/)
 * [Prop 65 warning online: where it must appear in your store](https://hollaby.com/trianglo/prop-65-online-warning/)
 * [Supplier Prop 65 notices: the 60-day and yearly deadlines](https://hollaby.com/trianglo/prop-65-supplier-notices/)
 

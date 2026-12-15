@@ -17,21 +17,21 @@
  * Domain Path: /core/languages
  *
  * Source file of the plugin: tools/woo-build.ts renames the namespace of the shared core
- * (Cfb\Prop65) for this plugin, embeds the core, its loader and the rule bundle, and
+ * (Trianglo) for this plugin, embeds the core, its loader and the rule bundle, and
  * zips the result (docs/03-woocommerce.md 3.9 and 3.13).
  *
- * @package Cfb\Prop65
+ * @package Trianglo
  */
 
 defined( 'ABSPATH' ) || exit;
 
 require __DIR__ . '/core/autoload.php';
 
-\Cfb\Prop65\Plugin::boot(
+\Trianglo\Plugin::boot(
 	array(
 		'file'       => __FILE__,
 		'obligation' => 'prop65',
-		'prefix'     => 'cfb_prop65',
+		'prefix'     => 'trianglo',
 		'name'       => 'Trianglo',
 		'site'       => 'https://hollaby.com/trianglo/',
 		'help'       => array(
